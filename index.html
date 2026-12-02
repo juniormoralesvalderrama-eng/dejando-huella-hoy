@@ -29,54 +29,65 @@ h1,h2,h3,.font-display{font-family:"Cormorant Garamond",Georgia,serif;letter-spa
 .acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
 .acc.open{grid-template-rows:1fr}
 .acc>div{overflow:hidden}
-@media (prefers-reduced-motion:reduce){.acc{transition:none}}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const { useState, useEffect, useRef, useMemo } = React;
+const { useState, useEffect } = React;
 
-/* ---------- Datos de ejemplo ---------- */
+/* ---------- AQUÍ PONES TUS CURSOS, VÍDEOS DE YOUTUBE Y PDFs ---------- */
 const COURSES = [
-  { id:'apertura-registros', t:'Apertura de Registros Akáshicos', cat:'Apertura', lvl:'Principiante', price:89, old:129, rate:4.9, n:3420, g:['#EDE7F6','#F9DDE7'], ico:'✦', by:'Monica Perez Carrero',
+  { id:'apertura-registros', t:'Apertura de Registros Akáshicos', cat:'Apertura', lvl:'Principiante', price:89, old:129, rate:4.9, n:342, g:['#EDE7F6','#F9DDE7'], ico:'✦', by:'ETEREA',
     d:'Aprende a abrir tu Registro Akáshico con una oración segura, a sostener la conexión y a recibir información con claridad y calma.',
-    mods:[['Preparar el espacio',[['Qué son los Registros Akáshicos',10],['Crear un espacio sagrado',12],['Respiración y centrado',9]]],['La oración de apertura',[['Estructura de la oración',15],['Abrir tu primer registro',20],['Cerrar con gratitud',11]]],['Recibir y anotar',[['Canales de percepción',16],['Diario akáshico',18]]]] },
-  { id:'conexion-guias', t:'Conexión con tus guías y maestros', cat:'Guías', lvl:'Intermedio', price:99, old:149, rate:4.9, n:2150, g:['#EAF4FA','#EDE7F6'], ico:'☾', by:'Elena Arconada',
-    d:'Reconoce a tus guías, dialoga con ellos desde la calma y distingue su mensaje de los ruidos de la mente.',
-    mods:[['Reconocer a tus guías',[['Tipos de guías',14],['Señales y sincronicidades',11]]],['Diálogo consciente',[['Preguntas que abren puertas',17],['Distinguir intuición y mente',19]]],['Integración',[['Meditación guiada con tu guía',22],['Rituales de agradecimiento',15]]]] },
-  { id:'limpieza-karmica', t:'Limpieza energética y kármica', cat:'Limpieza kármica', lvl:'Intermedio', price:109, old:159, rate:4.7, n:4980, g:['#F9DDE7','#FFF3C9'], ico:'✧', by:'Irene Soto',
-    d:'Identifica patrones y votos antiguos, libéralos desde el registro y crea hábitos que sostengan tu energía.',
-    mods:[['Soltar el peso',[['Identificar bloqueos',13],['Contratos y votos antiguos',18]]],['Liberación',[['Limpieza con el registro',20],['Cortar lazos energéticos',16]]],['Sostener el cambio',[['Protección diaria',14],['Plan de 21 días',17]]]] },
-  { id:'lectura-para-ti', t:'Lectura akáshica para ti', cat:'Lectura', lvl:'Principiante', price:69, old:99, rate:4.6, n:1870, g:['#FFF3C9','#EAF4FA'], ico:'∞', by:'Paula Reyes',
-    d:'Formula buenas preguntas, recibe respuestas en tu propio registro y llévalas a decisiones concretas.',
-    mods:[['Tu pregunta',[['Formular preguntas poderosas',12],['Intención y apertura',14]]],['La lectura',[['Recibir respuestas',17],['Interpretar símbolos',19]]],['Aplicar',[['De la guía a la acción',15]]]] },
-  { id:'lectura-para-otros', t:'Lectura akáshica para otros', cat:'Lectura', lvl:'Avanzado', price:119, old:169, rate:4.8, n:2640, g:['#EDE7F6','#EAF4FA'], ico:'❂', by:'Andrés Calvo',
-    d:'Ética, estructura y presencia para acompañar a otras personas en una sesión, y cómo crear tu propio servicio.',
-    mods:[['Ética del lector',[['Consentimiento y límites',14],['Neutralidad y compasión',12]]],['La sesión',[['Estructura de una lectura',21],['Comunicar con tacto',18]]],['Tu práctica',[['Lecturas de práctica',16],['Crear tu servicio',23]]]] },
-  { id:'ciclos-lunares', t:'Luna y Registros: rituales de intención', cat:'Guías', lvl:'Principiante', price:49, old:69, rate:4.7, n:1320, g:['#F9DDE7','#EDE7F6'], ico:'☽', by:'Clara Ibáñez',
-    d:'Trabaja con la luna nueva y la luna llena para fijar intenciones, soltar y escribir desde tu registro.',
-    mods:[['Ciclos lunares',[['Luna nueva: intención',10],['Luna llena: liberación',9]]],['Rituales',[['Un altar sencillo',13],['Escritura con luz de luna',11]]],['Práctica',[['Meditación de 20 minutos',18],['Tu calendario lunar',14]]]] },
-].map(c => ({ ...c, mods: c.mods.map(([title, ls], mi) => ({ title, lessons: ls.map(([t, m], li) => ({ key:`${c.id}:${mi}-${li}`, t, m })) })) }));
+    mods:[
+      ['Módulo 1 · Preparar el espacio', [
+        // Formato: ['Título de la clase', minutos, 'ID_DE_YOUTUBE', 'ENLACE_PDF_DRIVE_O_VACIO']
+        ['Qué son los Registros Akáshicos', 12, 'M7lc1UVf-VE', 'https://drive.google.com/'],
+        ['Crear tu espacio sagrado', 15, 'M7lc1UVf-VE', ''],
+        ['Respiración y centrado energético', 10, 'M7lc1UVf-VE', '']
+      ]],
+      ['Módulo 2 · La oración de apertura', [
+        ['Estructura de la oración sagrada', 18, 'M7lc1UVf-VE', 'https://drive.google.com/'],
+        ['Cómo abrir tu primer registro', 22, 'M7lc1UVf-VE', ''],
+        ['Cerrar el registro con gratitud', 11, 'M7lc1UVf-VE', '']
+      ]]
+    ]
+  },
+  { id:'lectura-para-otros', t:'Lectura Akáshica para Otros (Nivel II)', cat:'Lectura', lvl:'Intermedio', price:119, old:169, rate:4.9, n:185, g:['#EAF4FA','#EDE7F6'], ico:'☾', by:'ETEREA',
+    d:'Ética, protección y estructura paso a paso para realizar lecturas de Registros Akáshicos a otras personas.',
+    mods:[
+      ['Módulo 1 · Ética y preparación', [
+        ['Consentimiento y límites del lector', 14, 'M7lc1UVf-VE', ''],
+        ['Protección y limpieza antes de leer', 16, 'M7lc1UVf-VE', '']
+      ]]
+    ]
+  }
+].map(c => ({
+  ...c,
+  mods: c.mods.map(([title, ls], mi) => ({
+    title,
+    lessons: ls.map(([t, m, yt, pdf], li) => ({ key:`${c.id}:${mi}-${li}`, t, m, yt, pdf }))
+  }))
+}));
+
 const lessonsOf = c => c.mods.flatMap(m => m.lessons);
 const hoursOf = c => Math.round(lessonsOf(c).reduce((a, l) => a + l.m, 0) / 6) / 10;
 const CATS = ['Todos', ...Array.from(new Set(COURSES.map(c => c.cat)))];
 const eur = n => n.toLocaleString('es-ES') + ' €';
-const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-/* ---------- Piezas ---------- */
-function Cover({ c, big }) {
+/* ---------- Componentes visuales ---------- */
+function Cover({ c }) {
   return (
-    <div className={`relative overflow-hidden ${big ? 'h-56 sm:h-full min-h-[14rem]' : 'h-40'} rounded-xl`}
-      style={{ background:`linear-gradient(135deg,${c.g[0]},${c.g[1]})` }}>
-      <span className="absolute -bottom-4 left-3 font-display font-bold leading-none select-none" style={{ fontSize: big ? '10rem' : '7rem', color:'rgba(122,90,18,.25)' }}>{c.ico}</span>
+    <div className="relative overflow-hidden h-40 rounded-xl" style={{ background:`linear-gradient(135deg,${c.g[0]},${c.g[1]})` }}>
+      <span className="absolute -bottom-4 left-3 font-display font-bold leading-none select-none" style={{ fontSize:'7rem', color:'rgba(122,90,18,.25)' }}>{c.ico}</span>
       <span className="absolute top-3 right-3 text-xs font-semibold bg-white/85 text-[#2A2130] rounded-full px-2.5 py-1">{c.cat}</span>
     </div>
   );
 }
-const Stars = ({ r, n }) => <span className="text-sm text-mute"><span className="text-ink font-semibold">★ {r.toFixed(1)}</span> ({n.toLocaleString('es-ES')} alumnos)</span>;
+const Stars = ({ r, n }) => <span className="text-sm text-mute"><span className="text-ink font-semibold">★ {r.toFixed(1)}</span> ({n} alumnos)</span>;
 const Bar = ({ v, h = 'h-1.5' }) => (
-  <div className={`w-full ${h} rounded-full bg-line overflow-hidden`} role="progressbar" aria-valuenow={Math.round(v * 100)} aria-valuemin="0" aria-valuemax="100">
+  <div className={`w-full ${h} rounded-full bg-line overflow-hidden`}>
     <div className="h-full rounded-full bg-ac transition-all" style={{ width: `${Math.min(100, v * 100)}%` }} />
   </div>
 );
@@ -87,13 +98,14 @@ function Header({ route, go, owned, theme, setTheme }) {
       className={`px-3 py-2 rounded-lg text-sm font-semibold ${route === r ? 'bg-ink text-bg' : 'text-mute hover:text-ink'}`}>{label}</a>
   );
   return (
-    <header className="sticky top-0 z-20 hdr backdrop-blur border-b border-line" style={{ top: 'env(safe-area-inset-top,0px)' }}>
+    <header className="sticky top-0 z-20 hdr backdrop-blur border-b border-line">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-2">
         <a href="#inicio" onClick={e => { e.preventDefault(); go('inicio'); }} className="font-display font-bold text-xl mr-auto flex items-center gap-2">
-          <span className="inline-grid place-items-center w-9 h-9 rounded-full border border-ac bg-hl text-[#2A2130] font-display italic font-bold text-2xl leading-none">E</span><span className="tracking-[.28em] text-lg font-semibold">ETEREA</span>
+          <span className="inline-grid place-items-center w-9 h-9 rounded-full border border-ac bg-hl text-[#2A2130] font-display italic font-bold text-2xl leading-none">E</span>
+          <span className="tracking-[.28em] text-lg font-semibold">ETEREA</span>
         </a>
         {link('inicio', 'Cursos')}
-        {link('mi-cuenta', `Mi cuenta${owned.length ? ` (${owned.length})` : ''}`)}
+        {link('mi-cuenta', `Aula virtual${owned.length ? ` (${owned.length})` : ''}`)}
         <button aria-label="Cambiar tema" className="w-9 h-9 rounded-lg border border-line text-mute hover:text-ink"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '☾'}</button>
       </div>
@@ -104,43 +116,32 @@ function Header({ route, go, owned, theme, setTheme }) {
 function BuyButton({ c, owned, buy, go, full }) {
   const has = owned.includes(c.id);
   return has
-    ? <button onClick={() => go('mi-cuenta', c.id)} className={`${full ? 'w-full' : ''} px-4 py-2.5 rounded-lg font-semibold border border-ac text-act hover:bg-ac hover:text-acink`}>Ir al curso</button>
-    : <button onClick={() => buy(c)} className={`${full ? 'w-full' : ''} px-4 py-2.5 rounded-lg font-semibold bg-ac text-acink hover:opacity-90`}>Comprar por {eur(c.price)}</button>;
+    ? <button onClick={() => go('mi-cuenta', c.id)} className={`${full ? 'w-full' : ''} px-4 py-2.5 rounded-lg font-semibold border border-ac text-act hover:bg-ac hover:text-acink`}>Entrar al aula</button>
+    : <button onClick={() => buy(c)} className={`${full ? 'w-full' : ''} px-4 py-2.5 rounded-lg font-semibold bg-ac text-acink hover:opacity-90`}>Inscribirme · {eur(c.price)}</button>;
 }
 
-/* ---------- Inicio ---------- */
+/* ---------- Catálogo ---------- */
 function Home({ go, owned, buy }) {
   const [cat, setCat] = useState('Todos');
-  const [q, setQ] = useState('');
-  const list = COURSES.filter(c => (cat === 'Todos' || c.cat === cat) && c.t.toLowerCase().includes(q.toLowerCase()));
+  const list = COURSES.filter(c => cat === 'Todos' || c.cat === cat);
   return (
     <main>
       <section className="max-w-6xl mx-auto px-4 pt-12 pb-8">
         <h1 className="font-display font-bold text-5xl sm:text-7xl max-w-3xl leading-[1.02]">Abre tu Registro Akáshico y recibe la guía que ya llevas dentro.</h1>
-        <p className="mt-5 text-lg text-mute max-w-xl">Formación espiritual y energética para leer, limpiar y sostener tu camino, a tu ritmo y con acceso de por vida. La primera lección de cada curso es gratuita.</p>
-        <div className="mt-6 flex flex-wrap gap-6 text-sm text-mute">
-          <span><b className="text-ink font-display text-2xl">{COURSES.length}</b> cursos</span>
-          <span><b className="text-ink font-display text-2xl">{lessonsOf({ mods: COURSES.flatMap(c => c.mods) }).length}</b> lecciones</span>
-          <span><b className="text-ink font-display text-2xl">4,7</b> valoración media</span>
-        </div>
+        <p className="mt-5 text-lg text-mute max-w-xl">Formación espiritual y energética en vídeo con manuales descargables en PDF y acceso de por vida.</p>
       </section>
       <section className="max-w-6xl mx-auto px-4 pb-16">
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between mb-6">
-          <div className="flex flex-wrap gap-2">
-            {CATS.map(k => <button key={k} onClick={() => setCat(k)}
-              className={`px-3.5 py-1.5 rounded-full text-sm font-semibold border ${cat === k ? 'bg-ink text-bg border-ink' : 'border-line text-mute hover:text-ink'}`}>{k}</button>)}
-          </div>
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar un curso" aria-label="Buscar un curso"
-            className="bg-sf border border-line rounded-lg px-3 py-2 text-sm w-full sm:w-64" />
+        <div className="flex flex-wrap gap-2 mb-6">
+          {CATS.map(k => <button key={k} onClick={() => setCat(k)}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-semibold border ${cat === k ? 'bg-ink text-bg border-ink' : 'border-line text-mute hover:text-ink'}`}>{k}</button>)}
         </div>
-        {list.length === 0 && <p className="text-mute py-12 text-center">No hay cursos con ese filtro. Prueba con otra categoría o borra la búsqueda.</p>}
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map(c => (
             <article key={c.id} className="bg-sf border border-line rounded-2xl p-3 flex flex-col">
               <a href={`#curso-${c.id}`} onClick={e => { e.preventDefault(); go('curso', c.id); }}><Cover c={c} /></a>
               <div className="px-2 pt-4 pb-2 flex flex-col flex-1">
                 <h3 className="font-bold text-2xl leading-tight"><a href={`#curso-${c.id}`} onClick={e => { e.preventDefault(); go('curso', c.id); }} className="hover:text-act">{c.t}</a></h3>
-                <p className="text-sm text-mute mt-1">{c.by} · {c.lvl} · {hoursOf(c)} h</p>
+                <p className="text-sm text-mute mt-1">{c.lvl} · {hoursOf(c)} h · Vídeo + PDF</p>
                 <div className="mt-2"><Stars r={c.rate} n={c.n} /></div>
                 <div className="mt-auto pt-4 flex items-center justify-between gap-3">
                   <div><span className="font-display font-bold text-2xl">{eur(c.price)}</span> <s className="text-mute text-sm">{eur(c.old)}</s></div>
@@ -155,11 +156,10 @@ function Home({ go, owned, buy }) {
   );
 }
 
-/* ---------- Detalle ---------- */
+/* ---------- Detalle del curso ---------- */
 function Detail({ id, go, owned, buy }) {
   const c = COURSES.find(x => x.id === id) || COURSES[0];
   const [open, setOpen] = useState(0);
-  const total = lessonsOf(c).length;
   return (
     <main className="max-w-6xl mx-auto px-4 py-8">
       <a href="#inicio" onClick={e => { e.preventDefault(); go('inicio'); }} className="text-sm text-mute hover:text-ink">← Volver al catálogo</a>
@@ -167,20 +167,19 @@ function Detail({ id, go, owned, buy }) {
         <div>
           <h1 className="font-display font-bold text-3xl sm:text-5xl leading-tight">{c.t}</h1>
           <p className="mt-4 text-lg text-mute max-w-2xl">{c.d}</p>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-mute"><Stars r={c.rate} n={c.n} /><span>Con {c.by}</span><span>{c.lvl}</span><span>{total} lecciones · {hoursOf(c)} h</span></div>
-          <h2 className="font-display font-bold text-2xl mt-10 mb-4">Temario</h2>
+          <h2 className="font-display font-bold text-2xl mt-8 mb-4">Temario del curso</h2>
           <div className="border border-line rounded-2xl bg-sf divide-y divide-line">
             {c.mods.map((m, i) => (
               <div key={m.title}>
-                <button className="w-full flex items-center justify-between gap-3 text-left px-4 py-4 font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-                  <span>{m.title} <span className="text-sm font-normal text-mute ml-2">{m.lessons.length} lecciones</span></span>
-                  <span className={`text-mute transition-transform ${open === i ? 'rotate-180' : ''}`}>⌄</span>
+                <button className="w-full flex items-center justify-between gap-3 text-left px-4 py-4 font-semibold" onClick={() => setOpen(open === i ? -1 : i)}>
+                  <span>{m.title}</span>
+                  <span className="text-mute">{open === i ? '▲' : '▼'}</span>
                 </button>
                 <div className={`acc ${open === i ? 'open' : ''}`}><div>
                   <ul className="px-4 pb-4 space-y-2">
-                    {m.lessons.map((l, j) => (
+                    {m.lessons.map(l => (
                       <li key={l.key} className="flex items-center justify-between text-sm">
-                        <span><span className="text-act mr-2">▶</span>{l.t}{i === 0 && j === 0 && <span className="ml-2 text-xs font-semibold bg-hl text-[#2A2130] rounded px-1.5 py-0.5">Gratis</span>}</span>
+                        <span><span className="text-act mr-2">▶</span>{l.t} {l.pdf && <span className="ml-2 text-xs bg-hl text-[#2A2130] px-1.5 py-0.5 rounded font-semibold">+ PDF</span>}</span>
                         <span className="text-mute">{l.m} min</span>
                       </li>
                     ))}
@@ -195,7 +194,9 @@ function Detail({ id, go, owned, buy }) {
           <div className="mt-4 flex items-baseline gap-2"><span className="font-display font-bold text-4xl">{eur(c.price)}</span><s className="text-mute">{eur(c.old)}</s></div>
           <div className="mt-4"><BuyButton c={c} owned={owned} buy={buy} go={go} full /></div>
           <ul className="mt-4 text-sm text-mute space-y-1.5">
-            <li>✓ Acceso de por vida</li><li>✓ Certificado al terminar</li><li>✓ Garantía de devolución de 14 días</li>
+            <li>✓ Clases en vídeo HD 1080p</li>
+            <li>✓ Manuales y guías en PDF</li>
+            <li>✓ Acceso ilimitado de por vida</li>
           </ul>
         </aside>
       </div>
@@ -203,99 +204,94 @@ function Detail({ id, go, owned, buy }) {
   );
 }
 
-/* ---------- Mi cuenta ---------- */
-function Player({ lesson, c, frac, setFrac, onNext }) {
-  const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
-  const dur = lesson.m * 60;
-  const fr = useRef(frac); fr.current = frac;
-  useEffect(() => { setPlaying(false); }, [lesson.key]);
-  useEffect(() => {
-    if (!playing) return;
-    // Demo acelerada: 1 s real equivale a 30 s de vídeo
-    const id = setInterval(() => {
-      const nx = fr.current + (speed * 30 * 0.25) / dur;
-      if (nx >= 1) { setFrac(1); setPlaying(false); return; }
-      setFrac(nx);
-    }, 250);
-    return () => clearInterval(id);
-  }, [playing, speed, dur, lesson.key]);
-  return (
-    <div className="rounded-2xl overflow-hidden border border-line bg-sf">
-      <div className="relative aspect-video grid place-items-center text-white" style={{ background: `linear-gradient(135deg,#2B2440,#5A4A86)` }}>
-        <span className="absolute left-4 top-3 text-xs font-semibold bg-black/30 rounded-full px-2.5 py-1">{c.t}</span>
-        <div className="text-center px-6">
-          <p className="font-display font-bold text-2xl sm:text-4xl">{lesson.t}</p>
-          <p className="text-white/70 text-sm mt-2">Vídeo de ejemplo · {lesson.m} min</p>
-        </div>
-        <button onClick={() => { if (frac >= 1) setFrac(0); setPlaying(p => !p); }} aria-label={playing ? 'Pausar' : 'Reproducir'}
-          className="absolute inset-0 grid place-items-center group">
-          <span className={`w-16 h-16 rounded-full bg-white/90 text-[#2A2130] text-2xl grid place-items-center transition-opacity ${playing ? 'opacity-0 group-hover:opacity-100' : ''}`}>{playing ? '❚❚' : '▶'}</span>
-        </button>
-      </div>
-      <div className="p-3 flex items-center gap-3">
-        <button onClick={() => { if (frac >= 1) setFrac(0); setPlaying(p => !p); }} className="w-9 h-9 rounded-lg bg-ac text-acink text-sm" aria-label="Reproducir o pausar">{playing ? '❚❚' : '▶'}</button>
-        <span className="text-xs tabular-nums text-mute w-24">{mmss(frac * dur)} / {mmss(dur)}</span>
-        <input type="range" min="0" max="1000" value={Math.round(frac * 1000)} onChange={e => setFrac(e.target.value / 1000)} aria-label="Posición del vídeo" className="flex-1 accent-[var(--ac)]" />
-        <button onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1)} className="text-xs font-semibold border border-line rounded-md px-2 py-1 w-12">{speed}×</button>
-      </div>
-      <div className="px-3 pb-3 flex justify-between items-center text-sm">
-        <span className="text-mute">{frac >= 0.98 ? 'Lección completada ✓' : `Progreso de la lección: ${Math.round(frac * 100)} %`}</span>
-        <button onClick={onNext} className="font-semibold text-act hover:underline">Siguiente lección</button>
-      </div>
-    </div>
-  );
-}
-
-function Account({ owned, prog, setProg, go, sel, setSel, cur, setCur }) {
+/* ---------- Aula Virtual estilo Platzi ---------- */
+function Account({ owned, doneMap, toggleDone, go, sel, setSel, cur, setCur }) {
   const mine = COURSES.filter(c => owned.includes(c.id));
   const c = mine.find(x => x.id === sel) || mine[0];
   if (!c) return (
     <main className="max-w-3xl mx-auto px-4 py-20 text-center">
-      <h1 className="font-display font-bold text-3xl">Aún no tienes cursos</h1>
-      <p className="text-mute mt-3">Elige uno del catálogo y aparecerá aquí con su reproductor y tu progreso.</p>
-      <button onClick={() => go('inicio')} className="mt-6 px-5 py-2.5 rounded-lg bg-ac text-acink font-semibold">Ver cursos</button>
+      <h1 className="font-display font-bold text-3xl">Aún no tienes cursos activos</h1>
+      <button onClick={() => go('inicio')} className="mt-6 px-5 py-2.5 rounded-lg bg-ac text-acink font-semibold">Explorar cursos</button>
     </main>
   );
+
   const ls = lessonsOf(c);
-  const lesson = ls.find(l => l.key === cur) || ls.find(l => (prog[l.key] || 0) < 0.98) || ls[0];
-  const courseFrac = c2 => { const a = lessonsOf(c2); return a.reduce((s, l) => s + Math.min(1, prog[l.key] || 0), 0) / a.length; };
+  const lesson = ls.find(l => l.key === cur) || ls[0];
+  const isDone = !!doneMap[lesson.key];
+  const progress = ls.filter(l => doneMap[l.key]).length / ls.length;
   const next = () => { const i = ls.findIndex(l => l.key === lesson.key); setCur(ls[(i + 1) % ls.length].key); };
+
   return (
-    <main className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="font-display font-bold text-3xl sm:text-4xl">Mi cuenta</h1>
-      <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {mine.map(m => (
-          <button key={m.id} onClick={() => { setSel(m.id); setCur(null); }}
-            className={`text-left rounded-xl border p-3 bg-sf ${m.id === c.id ? 'border-ac ring-1 ring-ac' : 'border-line'}`}>
-            <p className="font-semibold leading-snug">{m.t}</p>
-            <div className="mt-2"><Bar v={courseFrac(m)} /></div>
-            <p className="text-xs text-mute mt-1.5">{Math.round(courseFrac(m) * 100)} % completado</p>
-          </button>
-        ))}
-      </div>
-      <div className="grid lg:grid-cols-[1fr_22rem] gap-6 mt-6">
+    <main className="max-w-6xl mx-auto px-4 py-6">
+      <div className="grid lg:grid-cols-[1fr_23rem] gap-6">
+        {/* Columna izquierda: Vídeo real + Recursos PDF + Marcar completada */}
         <div>
-          <Player lesson={lesson} c={c} frac={prog[lesson.key] || 0} setFrac={v => setProg(p => ({ ...p, [lesson.key]: v }))} onNext={next} />
-          <h2 className="font-display font-bold text-2xl mt-5">{lesson.t}</h2>
-          <p className="text-mute mt-1">{c.t} · con {c.by}</p>
+          <div className="aspect-video w-full rounded-2xl overflow-hidden border border-line bg-black shadow-sm">
+            <iframe
+              className="w-full h-full"
+              src={`https://www.youtube-nocookie.com/embed/${lesson.yt}?rel=0&modestbranding=1`}
+              title={lesson.t}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-sf border border-line rounded-2xl p-4">
+            <div>
+              <span className="text-xs uppercase tracking-wider text-act font-semibold">{c.t}</span>
+              <h1 className="font-display font-bold text-2xl sm:text-3xl mt-0.5">{lesson.t}</h1>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {lesson.pdf && (
+                <a href={lesson.pdf} target="_blank" rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold border border-line hover:border-ac flex items-center gap-1.5">
+                  📄 Descargar guía PDF
+                </a>
+              )}
+              <button onClick={() => toggleDone(lesson.key)}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold ${isDone ? 'bg-hl text-[#2A2130] border border-ac' : 'bg-ac text-acink'}`}>
+                {isDone ? '✓ Clase completada' : 'Marcar como vista'}
+              </button>
+              <button onClick={next} className="px-3 py-2 rounded-lg text-sm font-semibold border border-line hover:bg-bg">
+                Siguiente →
+              </button>
+            </div>
+          </div>
         </div>
-        <aside className="bg-sf border border-line rounded-2xl p-3 max-h-[34rem] overflow-y-auto">
+
+        {/* Columna derecha estilo Platzi: Progreso y lista de clases */}
+        <aside className="bg-sf border border-line rounded-2xl p-4 self-start max-h-[82vh] overflow-y-auto">
+          <div className="pb-3 mb-3 border-b border-line">
+            <div className="flex justify-between text-xs font-semibold text-mute mb-1.5">
+              <span>Progreso del curso</span>
+              <span>{Math.round(progress * 100)} %</span>
+            </div>
+            <Bar v={progress} />
+          </div>
+
           {c.mods.map(m => (
-            <div key={m.title} className="mb-3">
-              <p className="font-semibold text-sm px-2 py-1.5">{m.title}</p>
-              {m.lessons.map(l => {
-                const v = prog[l.key] || 0, done = v >= 0.98, active = l.key === lesson.key;
-                return (
-                  <button key={l.key} onClick={() => setCur(l.key)} className={`w-full text-left rounded-lg px-2 py-2 flex gap-2.5 ${active ? 'bg-bg' : 'hover:bg-bg'}`}>
-                    <span className={`mt-0.5 w-5 h-5 shrink-0 rounded-full grid place-items-center text-[11px] ${done ? 'bg-hl text-[#2A2130] font-bold' : 'border border-line text-mute'}`}>{done ? '✓' : active ? '▶' : ''}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className={`block text-sm ${active ? 'font-semibold' : ''}`}>{l.t}</span>
-                      <span className="flex items-center gap-2 mt-1"><span className="flex-1"><Bar v={v} h="h-1" /></span><span className="text-xs text-mute">{l.m} min</span></span>
-                    </span>
-                  </button>
-                );
-              })}
+            <div key={m.title} className="mb-4">
+              <p className="font-semibold text-xs uppercase tracking-wider text-mute px-2 py-1">{m.title}</p>
+              <div className="space-y-1 mt-1">
+                {m.lessons.map(l => {
+                  const done = !!doneMap[l.key], active = l.key === lesson.key;
+                  return (
+                    <button key={l.key} onClick={() => setCur(l.key)}
+                      className={`w-full text-left rounded-xl px-3 py-2.5 flex items-start gap-2.5 transition-colors ${active ? 'bg-hl/60 border border-ac/50' : 'hover:bg-bg'}`}>
+                      <span className={`mt-0.5 w-5 h-5 shrink-0 rounded-full grid place-items-center text-[11px] ${done ? 'bg-ac text-acink font-bold' : 'border border-line text-mute'}`}>
+                        {done ? '✓' : active ? '▶' : ''}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className={`block text-sm leading-snug ${active ? 'font-semibold text-ink' : 'text-mute'}`}>{l.t}</span>
+                        <span className="text-xs text-mute mt-0.5 flex items-center gap-2">
+                          <span>{l.m} min</span>
+                          {l.pdf && <span className="text-act font-medium">· PDF</span>}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
         </aside>
@@ -309,30 +305,33 @@ function App() {
   const parse = () => { const h = location.hash.slice(1); if (h.startsWith('curso-')) return ['curso', h.slice(6)]; return [h === 'mi-cuenta' ? 'mi-cuenta' : 'inicio', null]; };
   const [[route, rid], setR] = useState(parse);
   const [owned, setOwned] = useState(['apertura-registros']);
-  const [prog, setProg] = useState({ 'apertura-registros:0-0': 1, 'apertura-registros:0-1': 1, 'apertura-registros:0-2': 0.45 });
+  const [doneMap, setDoneMap] = useState(() => JSON.parse(localStorage.getItem('eterea_done') || '{}'));
   const [sel, setSel] = useState('apertura-registros');
   const [cur, setCur] = useState(null);
-  const [toast, setToast] = useState('');
   const [theme, setTheme] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => { localStorage.setItem('eterea_done', JSON.stringify(doneMap)); }, [doneMap]);
   useEffect(() => { const f = () => { setR(parse()); window.scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+
   const go = (r, id) => { location.hash = r === 'curso' ? `curso-${id}` : r; if (r === 'mi-cuenta' && id) { setSel(id); setCur(null); } };
-  const buy = c => {
-    setOwned(o => [...o, c.id]); setSel(c.id); setCur(null);
-    setToast(`Compra completada: ${c.t}. Ya está en Mi cuenta.`);
-    setTimeout(() => setToast(''), 3500);
-  };
+  const toggleDone = key => setDoneMap(prev => ({ ...prev, [key]: !prev[key] }));
+  const buy = c => { setOwned(o => [...o, c.id]); go('mi-cuenta', c.id); };
+
   return (
     <div className="min-h-screen">
       <Header route={route === 'curso' ? 'inicio' : route} go={go} owned={owned} theme={theme} setTheme={setTheme} />
       {route === 'inicio' && <Home go={go} owned={owned} buy={buy} />}
       {route === 'curso' && <Detail id={rid} go={go} owned={owned} buy={buy} />}
-      {route === 'mi-cuenta' && <Account owned={owned} prog={prog} setProg={setProg} go={go} sel={sel} setSel={setSel} cur={cur} setCur={setCur} />}
-      <footer className="border-t border-line text-sm text-mute text-center py-6">ETEREA · Registros Akáshicos y formación energética · Datos y pagos de ejemplo</footer>
-      {toast && <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-bg rounded-xl px-4 py-3 text-sm shadow-lg max-w-[90vw]" style={{ marginBottom: 'env(safe-area-inset-bottom,0px)' }}>{toast}</div>}
+      {route === 'mi-cuenta' && <Account owned={owned} doneMap={doneMap} toggleDone={toggleDone} go={go} sel={sel} setSel={setSel} cur={cur} setCur={setCur} />}
+      <footer className="border-t border-line text-sm text-mute text-center py-6">ETEREA · Registros Akáshicos y formación espiritual</footer>
     </div>
   );
 }
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
 ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 </script>
 </body>
