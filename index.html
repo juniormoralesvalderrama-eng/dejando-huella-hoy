@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ETEREA · Formación en Registros Akáshicos, conexión con guías y limpieza energética.">
 <title>ETEREA · Registros Akáshicos y formación espiritual</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,6 +30,8 @@ h1,h2,h3,.font-display{font-family:"Cormorant Garamond",Georgia,serif;letter-spa
 .acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
 .acc.open{grid-template-rows:1fr}
 .acc>div{overflow:hidden}
+.lesson-on{background:color-mix(in srgb,var(--ac) 18%,transparent);border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
+@media (prefers-reduced-motion:reduce){.acc{transition:none}}
 </style>
 </head>
 <body>
@@ -36,14 +39,37 @@ h1,h2,h3,.font-display{font-family:"Cormorant Garamond",Georgia,serif;letter-spa
 <script type="text/babel">
 const { useState, useEffect } = React;
 
-/* ---------- AQUÍ PONES TUS CURSOS, VÍDEOS DE YOUTUBE Y PDFs ---------- */
+/* =====================================================================
+   1) CONFIGURACIÓN GENERAL  ← lo primero que debes revisar
+   ===================================================================== */
+const CONFIG = {
+  // true  = modo prueba: los cursos SIN enlace de pago muestran "Inscribirme (modo prueba)"
+  //         y la clave maestra desbloquea todos los cursos.
+  // false = modo real: sin enlace de pago aparece "Disponible pronto" y la clave maestra se ignora.
+  DEMO_MODE: true,
+
+  // Clave maestra para probar el flujo (solo funciona con DEMO_MODE = true). Cámbiala o déjala vacía ''.
+  MASTER_KEY: 'ETEREA-DEMO',
+
+  // Cursos que el alumno ya tiene desbloqueados la primera vez que entra (ej.: ['apertura-registros']).
+  DEFAULT_OWNED: []
+};
+
+/* =====================================================================
+   2) CURSOS, VÍDEOS DE YOUTUBE Y PDFs  ← aquí añades tu contenido
+   Formato de cada clase: ['Título', minutos, 'ID_DE_YOUTUBE', 'ENLACE_PDF_O_VACÍO']
+   Campos de pago/acceso de cada curso:
+     checkoutUrl : enlace de pago (p. ej. Stripe Payment Link). Vacío '' = sin pago configurado.
+     accessCode  : clave que recibe el alumno tras pagar (se canjea en "Ya pagué / tengo una clave").
+   ===================================================================== */
 const COURSES = [
   { id:'apertura-registros', t:'Apertura de Registros Akáshicos', cat:'Apertura', lvl:'Principiante', price:89, old:129, rate:4.9, n:342, g:['#EDE7F6','#F9DDE7'], ico:'✦', by:'ETEREA',
+    checkoutUrl:'',                    // ← pega aquí tu Payment Link: 'https://buy.stripe.com/...'
+    accessCode:'APERTURA-2026',        // ← clave que enviarás al alumno tras el pago
     d:'Aprende a abrir tu Registro Akáshico con una oración segura, a sostener la conexión y a recibir información con claridad y calma.',
     mods:[
       ['Módulo 1 · Preparar el espacio', [
-        // Formato: ['Título de la clase', minutos, 'ID_DE_YOUTUBE', 'ENLACE_PDF_DRIVE_O_VACIO']
-        ['Qué son los Registros Akáshicos', 12, 'M7lc1UVf-VE', 'https://drive.google.com/'],
+        ['Prueba Piloto Eterea', 12, '8jGc5gK4Q5I', 'https://drive.google.com/'],
         ['Crear tu espacio sagrado', 15, 'M7lc1UVf-VE', ''],
         ['Respiración y centrado energético', 10, 'M7lc1UVf-VE', '']
       ]],
@@ -55,6 +81,8 @@ const COURSES = [
     ]
   },
   { id:'lectura-para-otros', t:'Lectura Akáshica para Otros (Nivel II)', cat:'Lectura', lvl:'Intermedio', price:119, old:169, rate:4.9, n:185, g:['#EAF4FA','#EDE7F6'], ico:'☾', by:'ETEREA',
+    checkoutUrl:'',
+    accessCode:'LECTURA-2026',
     d:'Ética, protección y estructura paso a paso para realizar lecturas de Registros Akáshicos a otras personas.',
     mods:[
       ['Módulo 1 · Ética y preparación', [
@@ -71,12 +99,23 @@ const COURSES = [
   }))
 }));
 
+/* ---------- Utilidades ---------- */
 const lessonsOf = c => c.mods.flatMap(m => m.lessons);
 const hoursOf = c => Math.round(lessonsOf(c).reduce((a, l) => a + l.m, 0) / 6) / 10;
 const CATS = ['Todos', ...Array.from(new Set(COURSES.map(c => c.cat)))];
 const eur = n => n.toLocaleString('es-ES') + ' €';
+// Fracción (0 a 1) de clases completadas de un curso
+const progressOf = (c, doneMap) => { const ls = lessonsOf(c); return ls.filter(l => doneMap[l.key]).length / ls.length; };
 
-/* ---------- Componentes visuales ---------- */
+// Almacenamiento seguro: no rompe la página si el navegador bloquea localStorage
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* =====================================================================
+   3) COMPONENTES VISUALES
+   ===================================================================== */
 function Cover({ c }) {
   return (
     <div className="relative overflow-hidden h-40 rounded-xl" style={{ background:`linear-gradient(135deg,${c.g[0]},${c.g[1]})` }}>
@@ -87,7 +126,7 @@ function Cover({ c }) {
 }
 const Stars = ({ r, n }) => <span className="text-sm text-mute"><span className="text-ink font-semibold">★ {r.toFixed(1)}</span> ({n} alumnos)</span>;
 const Bar = ({ v, h = 'h-1.5' }) => (
-  <div className={`w-full ${h} rounded-full bg-line overflow-hidden`}>
+  <div className={`w-full ${h} rounded-full bg-line overflow-hidden`} role="progressbar" aria-valuenow={Math.round(v * 100)} aria-valuemin="0" aria-valuemax="100">
     <div className="h-full rounded-full bg-ac transition-all" style={{ width: `${Math.min(100, v * 100)}%` }} />
   </div>
 );
@@ -113,11 +152,41 @@ function Header({ route, go, owned, theme, setTheme }) {
   );
 }
 
+/* Caja para canjear una clave de acceso.
+   - Con `course`: desbloquea ese curso.  - Sin `course`: busca el curso al que pertenece la clave. */
+function AccessBox({ course, unlock }) {
+  const [v, setV] = useState('');
+  const [res, setRes] = useState(null);
+  const submit = () => { const r = unlock(v.trim(), course); setRes(r); if (r.ok) setV(''); };
+  return (
+    <div className="mt-4 pt-4 border-t border-line">
+      <label className="text-sm font-semibold block mb-1.5" htmlFor={`clave-${course ? course.id : 'global'}`}>Ya pagué / tengo una clave de acceso</label>
+      <div className="flex gap-2">
+        <input id={`clave-${course ? course.id : 'global'}`} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => e.key === 'Enter' && submit()}
+          placeholder="Tu clave" autoComplete="off"
+          className="flex-1 min-w-0 bg-bg border border-line rounded-lg px-3 py-2 text-sm" />
+        <button onClick={submit} className="px-3 py-2 rounded-lg text-sm font-semibold bg-ac text-acink hover:opacity-90">Desbloquear</button>
+      </div>
+      {res && <p role="status" className={`text-sm mt-2 ${res.ok ? 'text-act' : 'text-mute'}`}>{res.msg}</p>}
+    </div>
+  );
+}
+
+/* Botón principal de un curso, según su estado:
+   1) Ya desbloqueado → entrar al aula
+   2) Con checkoutUrl → ir al pago externo (Stripe, etc.)
+   3) Sin checkoutUrl y DEMO_MODE → inscripción de prueba
+   4) Sin checkoutUrl y modo real → "Disponible pronto" */
 function BuyButton({ c, owned, buy, go, full }) {
-  const has = owned.includes(c.id);
-  return has
-    ? <button onClick={() => go('mi-cuenta', c.id)} className={`${full ? 'w-full' : ''} px-4 py-2.5 rounded-lg font-semibold border border-ac text-act hover:bg-ac hover:text-acink`}>Entrar al aula</button>
-    : <button onClick={() => buy(c)} className={`${full ? 'w-full' : ''} px-4 py-2.5 rounded-lg font-semibold bg-ac text-acink hover:opacity-90`}>Inscribirme · {eur(c.price)}</button>;
+  const w = full ? 'w-full text-center' : '';
+  const base = `${w} px-4 py-2.5 rounded-lg font-semibold`;
+  if (owned.includes(c.id))
+    return <button onClick={() => go('mi-cuenta', c.id)} className={`${base} border border-ac text-act hover:bg-ac hover:text-acink`}>Entrar al aula</button>;
+  if (c.checkoutUrl)
+    return <a href={c.checkoutUrl} target="_blank" rel="noopener noreferrer" className={`${base} inline-block bg-ac text-acink hover:opacity-90`}>Comprar · {eur(c.price)}</a>;
+  if (CONFIG.DEMO_MODE)
+    return <button onClick={() => buy(c)} className={`${base} bg-ac text-acink hover:opacity-90`}>Inscribirme (prueba)</button>;
+  return <button disabled className={`${base} bg-line text-mute cursor-not-allowed`}>Disponible pronto</button>;
 }
 
 /* ---------- Catálogo ---------- */
@@ -157,9 +226,10 @@ function Home({ go, owned, buy }) {
 }
 
 /* ---------- Detalle del curso ---------- */
-function Detail({ id, go, owned, buy }) {
+function Detail({ id, go, owned, buy, unlock }) {
   const c = COURSES.find(x => x.id === id) || COURSES[0];
   const [open, setOpen] = useState(0);
+  const has = owned.includes(c.id);
   return (
     <main className="max-w-6xl mx-auto px-4 py-8">
       <a href="#inicio" onClick={e => { e.preventDefault(); go('inicio'); }} className="text-sm text-mute hover:text-ink">← Volver al catálogo</a>
@@ -171,7 +241,7 @@ function Detail({ id, go, owned, buy }) {
           <div className="border border-line rounded-2xl bg-sf divide-y divide-line">
             {c.mods.map((m, i) => (
               <div key={m.title}>
-                <button className="w-full flex items-center justify-between gap-3 text-left px-4 py-4 font-semibold" onClick={() => setOpen(open === i ? -1 : i)}>
+                <button className="w-full flex items-center justify-between gap-3 text-left px-4 py-4 font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
                   <span>{m.title}</span>
                   <span className="text-mute">{open === i ? '▲' : '▼'}</span>
                 </button>
@@ -179,7 +249,7 @@ function Detail({ id, go, owned, buy }) {
                   <ul className="px-4 pb-4 space-y-2">
                     {m.lessons.map(l => (
                       <li key={l.key} className="flex items-center justify-between text-sm">
-                        <span><span className="text-act mr-2">▶</span>{l.t} {l.pdf && <span className="ml-2 text-xs bg-hl text-[#2A2130] px-1.5 py-0.5 rounded font-semibold">+ PDF</span>}</span>
+                        <span><span className="text-act mr-2">{has ? '▶' : '🔒'}</span>{l.t} {l.pdf && <span className="ml-2 text-xs bg-hl text-[#2A2130] px-1.5 py-0.5 rounded font-semibold">+ PDF</span>}</span>
                         <span className="text-mute">{l.m} min</span>
                       </li>
                     ))}
@@ -193,6 +263,7 @@ function Detail({ id, go, owned, buy }) {
           <Cover c={c} />
           <div className="mt-4 flex items-baseline gap-2"><span className="font-display font-bold text-4xl">{eur(c.price)}</span><s className="text-mute">{eur(c.old)}</s></div>
           <div className="mt-4"><BuyButton c={c} owned={owned} buy={buy} go={go} full /></div>
+          {!has && <AccessBox course={c} unlock={unlock} />}
           <ul className="mt-4 text-sm text-mute space-y-1.5">
             <li>✓ Clases en vídeo HD 1080p</li>
             <li>✓ Manuales y guías en PDF</li>
@@ -204,36 +275,73 @@ function Detail({ id, go, owned, buy }) {
   );
 }
 
-/* ---------- Aula Virtual estilo Platzi ---------- */
-function Account({ owned, doneMap, toggleDone, go, sel, setSel, cur, setCur }) {
+/* Botón de reinicio con confirmación en dos pasos (sin window.confirm) */
+function ResetButton({ onReset }) {
+  const [ask, setAsk] = useState(false);
+  if (!ask) return <button onClick={() => setAsk(true)} className="text-xs text-mute hover:text-ink underline">Reiniciar progreso</button>;
+  return (
+    <span className="text-xs text-mute">¿Borrar el progreso de este curso?{' '}
+      <button onClick={() => { onReset(); setAsk(false); }} className="font-semibold text-act underline">Sí, reiniciar</button>{' · '}
+      <button onClick={() => setAsk(false)} className="underline">Cancelar</button>
+    </span>
+  );
+}
+
+/* ---------- Aula virtual estilo Platzi ---------- */
+function Account({ owned, doneMap, toggleDone, resetCourse, unlock, go, sel, setSel, cur, setCur }) {
   const mine = COURSES.filter(c => owned.includes(c.id));
   const c = mine.find(x => x.id === sel) || mine[0];
   if (!c) return (
-    <main className="max-w-3xl mx-auto px-4 py-20 text-center">
+    <main className="max-w-xl mx-auto px-4 py-20 text-center">
       <h1 className="font-display font-bold text-3xl">Aún no tienes cursos activos</h1>
+      <p className="text-mute mt-3">Elige un curso del catálogo o introduce la clave que recibiste tras tu pago.</p>
       <button onClick={() => go('inicio')} className="mt-6 px-5 py-2.5 rounded-lg bg-ac text-acink font-semibold">Explorar cursos</button>
+      <div className="text-left"><AccessBox unlock={unlock} /></div>
     </main>
   );
 
   const ls = lessonsOf(c);
-  const lesson = ls.find(l => l.key === cur) || ls[0];
+  const lesson = ls.find(l => l.key === cur) || ls.find(l => !doneMap[l.key]) || ls[0];
   const isDone = !!doneMap[lesson.key];
-  const progress = ls.filter(l => doneMap[l.key]).length / ls.length;
+  const doneCount = ls.filter(l => doneMap[l.key]).length;
+  const progress = doneCount / ls.length;
+  const modDone = m => m.lessons.every(l => doneMap[l.key]);
+  const modsDone = c.mods.filter(modDone).length;
   const next = () => { const i = ls.findIndex(l => l.key === lesson.key); setCur(ls[(i + 1) % ls.length].key); };
+  const isLocalFile = lesson.pdf && !lesson.pdf.startsWith('http');
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-6">
+      {/* Selector de cursos activos (solo si hay más de uno) */}
+      {mine.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-4" role="tablist" aria-label="Mis cursos">
+          {mine.map(m => (
+            <button key={m.id} role="tab" aria-selected={m.id === c.id} onClick={() => { setSel(m.id); setCur(null); }}
+              className={`shrink-0 text-left rounded-xl border px-3.5 py-2.5 ${m.id === c.id ? 'lesson-on' : 'bg-sf border-line hover:border-ac'}`}>
+              <span className="block text-sm font-semibold leading-snug">{m.t}</span>
+              <span className="flex items-center gap-2 mt-1.5"><span className="flex-1 w-32"><Bar v={progressOf(m, doneMap)} h="h-1" /></span><span className="text-xs text-mute">{Math.round(progressOf(m, doneMap) * 100)} %</span></span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="grid lg:grid-cols-[1fr_23rem] gap-6">
-        {/* Columna izquierda: Vídeo real + Recursos PDF + Marcar completada */}
+        {/* Columna izquierda: vídeo + recursos + marcar completada */}
         <div>
           <div className="aspect-video w-full rounded-2xl overflow-hidden border border-line bg-black shadow-sm">
-            <iframe
-              className="w-full h-full"
-              src={`https://www.youtube-nocookie.com/embed/${lesson.yt}?rel=0&modestbranding=1`}
-              title={lesson.t}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            {lesson.yt ? (
+              <iframe
+                key={lesson.key}
+                className="w-full h-full"
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(lesson.yt)}?rel=0&modestbranding=1`}
+                title={lesson.t}
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <div className="w-full h-full grid place-items-center text-white/80 text-sm">Esta clase aún no tiene vídeo.</div>
+            )}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-sf border border-line rounded-2xl p-4">
@@ -243,7 +351,7 @@ function Account({ owned, doneMap, toggleDone, go, sel, setSel, cur, setCur }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {lesson.pdf && (
-                <a href={lesson.pdf} target="_blank" rel="noopener noreferrer"
+                <a href={lesson.pdf} target="_blank" rel="noopener noreferrer" download={isLocalFile ? true : undefined}
                   className="px-4 py-2 rounded-lg text-sm font-semibold border border-line hover:border-ac flex items-center gap-1.5">
                   📄 Descargar guía PDF
                 </a>
@@ -252,14 +360,18 @@ function Account({ owned, doneMap, toggleDone, go, sel, setSel, cur, setCur }) {
                 className={`px-4 py-2 rounded-lg text-sm font-semibold ${isDone ? 'bg-hl text-[#2A2130] border border-ac' : 'bg-ac text-acink'}`}>
                 {isDone ? '✓ Clase completada' : 'Marcar como vista'}
               </button>
-              <button onClick={next} className="px-3 py-2 rounded-lg text-sm font-semibold border border-line hover:bg-bg">
-                Siguiente →
-              </button>
+              <button onClick={next} className="px-3 py-2 rounded-lg text-sm font-semibold border border-line hover:bg-bg">Siguiente →</button>
             </div>
           </div>
+
+          {progress === 1 && (
+            <div role="status" className="mt-4 rounded-2xl border border-ac bg-hl text-[#2A2130] p-4 text-sm font-semibold">
+              ✨ Has completado todas las clases de este curso. ¡Enhorabuena!
+            </div>
+          )}
         </div>
 
-        {/* Columna derecha estilo Platzi: Progreso y lista de clases */}
+        {/* Columna derecha: progreso y lista de clases */}
         <aside className="bg-sf border border-line rounded-2xl p-4 self-start max-h-[82vh] overflow-y-auto">
           <div className="pb-3 mb-3 border-b border-line">
             <div className="flex justify-between text-xs font-semibold text-mute mb-1.5">
@@ -267,64 +379,107 @@ function Account({ owned, doneMap, toggleDone, go, sel, setSel, cur, setCur }) {
               <span>{Math.round(progress * 100)} %</span>
             </div>
             <Bar v={progress} />
+            <p className="text-xs text-mute mt-2">{doneCount} de {ls.length} clases · {modsDone} de {c.mods.length} módulos completados</p>
+            <div className="mt-2"><ResetButton key={c.id} onReset={() => resetCourse(c)} /></div>
           </div>
 
-          {c.mods.map(m => (
-            <div key={m.title} className="mb-4">
-              <p className="font-semibold text-xs uppercase tracking-wider text-mute px-2 py-1">{m.title}</p>
-              <div className="space-y-1 mt-1">
-                {m.lessons.map(l => {
-                  const done = !!doneMap[l.key], active = l.key === lesson.key;
-                  return (
-                    <button key={l.key} onClick={() => setCur(l.key)}
-                      className={`w-full text-left rounded-xl px-3 py-2.5 flex items-start gap-2.5 transition-colors ${active ? 'bg-hl/60 border border-ac/50' : 'hover:bg-bg'}`}>
-                      <span className={`mt-0.5 w-5 h-5 shrink-0 rounded-full grid place-items-center text-[11px] ${done ? 'bg-ac text-acink font-bold' : 'border border-line text-mute'}`}>
-                        {done ? '✓' : active ? '▶' : ''}
-                      </span>
-                      <span className="flex-1 min-w-0">
-                        <span className={`block text-sm leading-snug ${active ? 'font-semibold text-ink' : 'text-mute'}`}>{l.t}</span>
-                        <span className="text-xs text-mute mt-0.5 flex items-center gap-2">
-                          <span>{l.m} min</span>
-                          {l.pdf && <span className="text-act font-medium">· PDF</span>}
+          {c.mods.map(m => {
+            const md = m.lessons.filter(l => doneMap[l.key]).length;
+            return (
+              <div key={m.title} className="mb-4">
+                <p className="font-semibold text-xs uppercase tracking-wider text-mute px-2 py-1 flex justify-between gap-2">
+                  <span>{m.title}</span><span className={modDone(m) ? 'text-act' : ''}>{modDone(m) ? '✓ ' : ''}{md}/{m.lessons.length}</span>
+                </p>
+                <div className="space-y-1 mt-1">
+                  {m.lessons.map(l => {
+                    const done = !!doneMap[l.key], active = l.key === lesson.key;
+                    return (
+                      <button key={l.key} onClick={() => setCur(l.key)}
+                        className={`w-full text-left rounded-xl px-3 py-2.5 flex items-start gap-2.5 border border-transparent transition-colors ${active ? 'lesson-on' : 'hover:bg-bg'}`}>
+                        <span className={`mt-0.5 w-5 h-5 shrink-0 rounded-full grid place-items-center text-[11px] ${done ? 'bg-ac text-acink font-bold' : 'border border-line text-mute'}`}>
+                          {done ? '✓' : active ? '▶' : ''}
                         </span>
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="flex-1 min-w-0">
+                          <span className={`block text-sm leading-snug ${active ? 'font-semibold text-ink' : 'text-mute'}`}>{l.t}</span>
+                          <span className="text-xs text-mute mt-0.5 flex items-center gap-2">
+                            <span>{l.m} min</span>
+                            {l.pdf && <span className="text-act font-medium">· PDF</span>}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </aside>
       </div>
     </main>
   );
 }
 
-/* ---------- App ---------- */
+/* =====================================================================
+   4) APP: estado, acceso, progreso y rutas
+   ===================================================================== */
 function App() {
   const parse = () => { const h = location.hash.slice(1); if (h.startsWith('curso-')) return ['curso', h.slice(6)]; return [h === 'mi-cuenta' ? 'mi-cuenta' : 'inicio', null]; };
   const [[route, rid], setR] = useState(parse);
-  const [owned, setOwned] = useState(['apertura-registros']);
-  const [doneMap, setDoneMap] = useState(() => JSON.parse(localStorage.getItem('eterea_done') || '{}'));
-  const [sel, setSel] = useState('apertura-registros');
+  const [owned, setOwned] = useState(() => store.get('eterea_owned', CONFIG.DEFAULT_OWNED));
+  const [doneMap, setDoneMap] = useState(() => store.get('eterea_done', {}));
+  const [sel, setSel] = useState(() => owned[0] || null);
   const [cur, setCur] = useState(null);
+  const [toast, setToast] = useState('');
   const [theme, setTheme] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => { localStorage.setItem('eterea_done', JSON.stringify(doneMap)); }, [doneMap]);
+  useEffect(() => { store.set('eterea_done', doneMap); }, [doneMap]);
+  useEffect(() => { store.set('eterea_owned', owned); }, [owned]);
   useEffect(() => { const f = () => { setR(parse()); window.scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
 
+  const showToast = msg => { setToast(msg); setTimeout(() => setToast(''), 4000); };
   const go = (r, id) => { location.hash = r === 'curso' ? `curso-${id}` : r; if (r === 'mi-cuenta' && id) { setSel(id); setCur(null); } };
+
+  // Añade cursos al listado de desbloqueados (sin duplicados)
+  const grant = ids => { setOwned(o => Array.from(new Set([...o, ...ids]))); setSel(ids[0]); setCur(null); };
+
+  // Inscripción de prueba (solo se muestra con DEMO_MODE = true)
+  const buy = c => { grant([c.id]); go('mi-cuenta', c.id); };
+
+  // Canjea una clave. Con `course` solo valida contra ese curso; sin él, busca en todos.
+  const unlock = (code, course) => {
+    const k = (code || '').trim().toUpperCase();
+    if (!k) return { ok: false, msg: 'Escribe tu clave de acceso.' };
+    const master = CONFIG.DEMO_MODE && CONFIG.MASTER_KEY && k === CONFIG.MASTER_KEY.toUpperCase();
+    const pool = course ? [course] : COURSES;
+    const ids = master ? pool.map(c => c.id) : pool.filter(c => c.accessCode && c.accessCode.toUpperCase() === k).map(c => c.id);
+    if (!ids.length) return { ok: false, msg: 'Esa clave no es válida. Revisa que esté bien escrita.' };
+    grant(ids);
+    return { ok: true, msg: '¡Listo! Ya tienes acceso. Entra desde "Aula virtual".' };
+  };
+
+  // Reinicia el progreso de un solo curso
+  const resetCourse = c => setDoneMap(prev => { const n = { ...prev }; lessonsOf(c).forEach(l => delete n[l.key]); return n; });
   const toggleDone = key => setDoneMap(prev => ({ ...prev, [key]: !prev[key] }));
-  const buy = c => { setOwned(o => [...o, c.id]); go('mi-cuenta', c.id); };
+
+  // Si tras el pago rrediriges al alumno a  https://tu-web/?clave=TU-CLAVE  se desbloquea solo
+  useEffect(() => {
+    const k = new URLSearchParams(location.search).get('clave');
+    if (!k) return;
+    const r = unlock(k);
+    showToast(r.ok ? '¡Acceso activado! Bienvenida/o al aula.' : r.msg);
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    if (r.ok) location.hash = 'mi-cuenta';
+  }, []);
 
   return (
     <div className="min-h-screen">
       <Header route={route === 'curso' ? 'inicio' : route} go={go} owned={owned} theme={theme} setTheme={setTheme} />
       {route === 'inicio' && <Home go={go} owned={owned} buy={buy} />}
-      {route === 'curso' && <Detail id={rid} go={go} owned={owned} buy={buy} />}
-      {route === 'mi-cuenta' && <Account owned={owned} doneMap={doneMap} toggleDone={toggleDone} go={go} sel={sel} setSel={setSel} cur={cur} setCur={setCur} />}
+      {route === 'curso' && <Detail id={rid} go={go} owned={owned} buy={buy} unlock={unlock} />}
+      {route === 'mi-cuenta' && <Account owned={owned} doneMap={doneMap} toggleDone={toggleDone} resetCourse={resetCourse} unlock={unlock} go={go} sel={sel} setSel={setSel} cur={cur} setCur={setCur} />}
       <footer className="border-t border-line text-sm text-mute text-center py-6">ETEREA · Registros Akáshicos y formación espiritual</footer>
+      {toast && <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-bg rounded-xl px-4 py-3 text-sm shadow-lg max-w-[90vw]">{toast}</div>}
     </div>
   );
 }
